@@ -18,6 +18,8 @@
         <module>enrolment-reconciliation</module>
         <module>merge-user-courses</module>
         <module>assessment-aggregator</module>
+        <module>cf-batch-manager</module>
+        <module>cf-progress-updater</module>
     </modules>
 
     <build>
