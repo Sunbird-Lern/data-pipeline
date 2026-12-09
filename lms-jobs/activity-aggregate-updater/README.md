@@ -64,3 +64,30 @@ kubectl delete configmaps/flink-config
 # Command to stop the single-node cluster
 k3d stop --name="flink-cluster"
 ```
+
+## Enrolment Audit Output
+
+Optional. When `activity.enrollment.audit.enabled` is `true`, each `enrol-complete` audit event that is written to the audit topic is also written to the enrolment audit topic. The payload is the same. The default is `false`, so nothing is written to the enrolment audit topic unless it is turned on. cf-batch-manager reads this topic as its progression input (`kafka.audit.progression.topic`).
+
+| Config key | Default | Description |
+|---|---|---|
+| `activity.enrollment.audit.enabled` | `false` | Enables the enrolment audit output |
+| `kafka.output.enrollment.audit.topic` | `dev.user.enrollment.audit` (code default; shipped config sets `sunbirddev.user.enrollment.audit`) | Topic for the enrolment audit output |
+
+Example payload:
+
+```json
+{
+  "actor": {"id": "72f74abc-ff01-4b0b-9bb3-7c4f4cca8fba", "type": "User"},
+  "eid": "AUDIT",
+  "edata": {"props": ["status", "completedon"], "type": "enrol-complete"},
+  "context": {
+    "channel": "in.sunbird",
+    "cdata": [
+      {"type": "CourseBatch", "id": "0144172664199004160"},
+      {"type": "Course", "id": "do_21441672239907635218"}
+    ]
+  },
+  "object": {"id": "72f74abc-ff01-4b0b-9bb3-7c4f4cca8fba", "type": "User", "rollup": {"l1": "do_21441672239907635218"}}
+}
+```

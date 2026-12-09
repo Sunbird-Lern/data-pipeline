@@ -186,6 +186,21 @@ class DataCache(val config: BaseJobConfig, val redisConnect: RedisConnect, val d
     redisConnection.set(key, value)
   }
 
+  /**
+   * Sets the key with a TTL in seconds. Falls back to a plain set when ttlSeconds <= 0.
+   */
+  def setWithExpiry(key: String, value: String, ttlSeconds: Int): Unit = {
+    try {
+      if (ttlSeconds > 0) redisConnection.setex(key, ttlSeconds, value) else redisConnection.set(key, value)
+    } catch {
+      case ex@(_: JedisConnectionException | _: JedisException) =>
+        logger.error("Exception when update data to redis cache with expiry", ex)
+        this.redisConnection.close()
+        this.redisConnection = redisConnect.getConnection(dbIndex)
+        if (ttlSeconds > 0) redisConnection.setex(key, ttlSeconds, value) else redisConnection.set(key, value)
+    }
+  }
+
   def sMembers(key: String): util.Set[String] = {
     redisConnection.smembers(key)
   }

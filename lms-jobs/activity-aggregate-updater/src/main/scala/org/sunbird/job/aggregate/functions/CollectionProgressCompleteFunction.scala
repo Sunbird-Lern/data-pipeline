@@ -76,6 +76,11 @@ class CollectionProgressCompleteFunction(config: ActivityAggregateUpdaterConfig)
     logger.info("audit event =>"+gson.toJson(auditEvent))
     context.output(config.auditEventOutputTag, gson.toJson(auditEvent))
 
+    // Also output to enrollment audit tag if enabled
+    if (config.enrollmentAuditEnabled) {
+      context.output(config.enrollmentAuditEventOutputTag, gson.toJson(auditEvent))
+    }
+
   }
 
   def getEnrolment(userId: String, courseId: String, batchId: String)(implicit metrics: Metrics) = {
